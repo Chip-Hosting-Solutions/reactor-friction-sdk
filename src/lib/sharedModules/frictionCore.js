@@ -23,8 +23,42 @@ var frictionCore = {
   events: [],
   isInitialized: false,
   platform: 'web',
+  lastEvent: null,
   _dedupeMap: {},
   _maxEventsBuffered: 200,
+
+  /**
+   * Returns the most recently-triggered friction event, normalized for
+   * data-element consumption. Returns null until first event fires.
+   */
+  getLastFrictionEvent: function () {
+    return this.lastEvent;
+  },
+
+  /**
+   * Wraps a Reactor `trigger` function so that the latest payload is captured
+   * into `lastEvent` before triggering. Use at the top of an event module:
+   *
+   *   trigger = frictionCore.wrapTrigger(trigger);
+   *
+   * Subsequent `trigger(payload)` calls auto-populate `lastEvent`.
+   */
+  wrapTrigger: function (trigger) {
+    var self = this;
+    return function (payload) {
+      payload = payload || {};
+      self.lastEvent = {
+        frictionType: payload.frictionType || '',
+        frictionElement: payload.element || '',
+        frictionDetail: payload.detail || '',
+        frictionSeverity: payload.severity || '',
+        frictionPageSection: payload.pageSection || '',
+        frictionEventNumber: String(self.config.analyticsEventNumber || '1'),
+        timestamp: Date.now()
+      };
+      if (typeof trigger === 'function') return trigger(payload);
+    };
+  },
 
   detectPlatform: function () {
     if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {

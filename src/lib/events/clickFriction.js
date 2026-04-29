@@ -7,6 +7,7 @@ module.exports = function (settings, trigger) {
   var extensionSettings = turbine.getExtensionSettings();
 
   frictionCore.init(extensionSettings);
+  trigger = frictionCore.wrapTrigger(trigger);
 
   var rageClickThreshold = extensionSettings.rageClickThreshold || 3;
   var rageClickWindow = extensionSettings.rageClickWindow || 2000;

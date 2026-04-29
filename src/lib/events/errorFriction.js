@@ -5,8 +5,9 @@ var frictionCore = require('../sharedModules/frictionCore');
 module.exports = function(settings, trigger) {
   var frictionType = settings.frictionType || 'any';
   var extensionSettings = turbine.getExtensionSettings();
-  
+
   frictionCore.init(extensionSettings);
+  trigger = frictionCore.wrapTrigger(trigger);
 
   var ignorePatterns = (extensionSettings.ignorePatterns || 'ResizeObserver loop, Script error., Loading chunk').split(',').map(function(p) {
     return p.trim();
