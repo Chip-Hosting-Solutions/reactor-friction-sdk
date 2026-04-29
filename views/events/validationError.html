@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Validation Error Event Configuration</title>
+  <style>
+    body { font-family: adobe-clean. Arial, sans-serif; margin: 20px; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input[type="checkbox"] { width: auto; }
+    .description { font-size: 12px; color: #666; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Validation Error Event Configuration</h1>
+  
+  <div class="field">
+    <label for="includeNativeValidation">
+      <input type="checkbox" id="includeNativeValidation" name="includeNativeValidation" checked>
+      Include Native Validation
+    </label>
+    <div class="description">Include HTML5 native validation errors</div>
+  </div>
+
+  <div class="field">
+    <label for="includeClassBasedValidation">
+      <input type="checkbox" id="includeClassBasedValidation" name="includeClassBasedValidation" checked>
+      Include Class-Based Validation
+    </label>
+    <div class="description">Include class-based validation (Angular, etc.)</div>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      var fields = ['includeNativeValidation', 'includeClassBasedValidation'];
+      window.extensionBridge.register({
+        init: function(info) {
+          if (info.settings) {
+            fields.forEach(function(f) {
+              if (info.settings[f] !== undefined) document.getElementById(f).checked = info.settings[f];
+            });
+          }
+        },
+        getSettings: function() {
+          var s = {};
+          fields.forEach(function(f) { s[f] = document.getElementById(f).checked; });
+          return s;
+        },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

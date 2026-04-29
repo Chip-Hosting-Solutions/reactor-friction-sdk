@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Form Friction Event</title>
+  <style>
+    body { font-family: adobe-clean, Arial, sans-serif; margin: 20px; color: #4b4b4b; }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6e6e6e; font-size: 14px; margin-bottom: 24px; }
+    .field { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+    select, input { width: 100%; padding: 10px 12px; border: 1px solid #d1d1d1; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+    select:focus, input:focus { outline: none; border-color: #1473e6; box-shadow: 0 0 0 2px rgba(20, 115, 230, 0.2); }
+    .description { font-size: 12px; color: #6e6e6e; margin-top: 6px; line-height: 1.4; }
+    .info-box { background: #f5f5f5; border-radius: 4px; padding: 16px; margin-bottom: 24px; }
+    .info-box p { margin: 0; font-size: 13px; line-height: 1.5; }
+    .type-info { display: none; background: #e6f2ff; border-left: 3px solid #1473e6; padding: 12px 16px; margin-top: 16px; border-radius: 0 4px 4px 0; }
+    .type-info.visible { display: block; }
+    .type-info h4 { margin: 0 0 8px 0; font-size: 13px; font-weight: 600; }
+    .type-info p { margin: 0; font-size: 12px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <h1>Form Friction</h1>
+  <p class="subtitle">Detect form-related frustration signals that indicate usability issues</p>
+
+  <div class="info-box">
+    <p>This event fires when users struggle with forms. Choose the specific type of form friction to detect, or use "Any Form Friction" to capture all types.</p>
+  </div>
+
+  <div class="field">
+    <label for="frictionType">Friction Type</label>
+    <select id="frictionType" name="frictionType">
+      <option value="any">Any Form Friction</option>
+      <option value="form-abandonment">Form Abandonment - User leaves after starting form</option>
+      <option value="input-retry">Input Retry - User clears and re-enters field content</option>
+      <option value="validation-error">Validation Error - Form validation failures</option>
+    </select>
+    <div class="description">Select which type of form friction to detect</div>
+  </div>
+
+  <div id="abandonmentInfo" class="type-info">
+    <h4>Form Abandonment Detection</h4>
+    <p>Triggers when a user starts filling out a form but navigates away before submitting. Indicates confusing forms, too many fields, or unclear requirements.</p>
+  </div>
+
+  <div id="retryInfo" class="type-info">
+    <h4>Input Retry Detection</h4>
+    <p>Triggers when a user clears a field and re-enters content, suggesting unclear field labels, confusing validation, or input format issues.</p>
+  </div>
+
+  <div id="validationInfo" class="type-info">
+    <h4>Validation Error Detection</h4>
+    <p>Triggers on form validation errors, including HTML5 native validation and framework-based validation (Angular, React, etc.).</p>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      
+      var typeSelect = document.getElementById('frictionType');
+      var abandonmentInfo = document.getElementById('abandonmentInfo');
+      var retryInfo = document.getElementById('retryInfo');
+      var validationInfo = document.getElementById('validationInfo');
+      
+      function updateTypeInfo() {
+        var val = typeSelect.value;
+        abandonmentInfo.classList.toggle('visible', val === 'form-abandonment');
+        retryInfo.classList.toggle('visible', val === 'input-retry');
+        validationInfo.classList.toggle('visible', val === 'validation-error');
+      }
+      
+      typeSelect.addEventListener('change', updateTypeInfo);
+      
+      window.extensionBridge.register({
+        init: function(info) {
+          if (info.settings && info.settings.frictionType) {
+            typeSelect.value = info.settings.frictionType;
+          }
+          updateTypeInfo();
+        },
+        getSettings: function() {
+          return { frictionType: typeSelect.value };
+        },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

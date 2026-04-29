@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Rage Click Event Configuration</title>
+  <style>
+    body { font-family: adobe-clean. Arial, sans-serif; margin: 20px; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    .description { font-size: 12px; color: #666; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Rage Click Event Configuration</h1>
+  
+  <div class="field">
+    <label for="threshold">Click Threshold Override</label>
+    <input type="number" id="threshold" name="threshold" min="2" max="10">
+    <div class="description">Override: clicks needed to trigger (leave empty to use default)</div>
+  </div>
+
+  <div class="field">
+    <label for="window">Time Window Override (ms)</label>
+    <input type="number" id="window" name="window" min="500" max="5000">
+    <div class="description">Override: time window in milliseconds (leave empty to use default)</div>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      var fields = ['threshold', 'window'];
+
+      function getSettings() {
+        var settings = {};
+        fields.forEach(function(field) {
+          var el = document.getElementById(field);
+          if (el.value) {
+            settings[field] = parseInt(el.value, 10);
+          }
+        });
+        return settings;
+      }
+
+      function setSettings(settings) {
+        settings = settings || {};
+        fields.forEach(function(field) {
+          if (settings[field] !== undefined) {
+            document.getElementById(field).value = settings[field];
+          }
+        });
+      }
+
+      window.extensionBridge.register({
+        init: function(info) { if (info.settings) setSettings(info.settings); },
+        getSettings: function() { return getSettings(); },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

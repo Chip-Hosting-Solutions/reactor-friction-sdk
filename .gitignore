@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+.sandbox/
+*.zip
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+docs/CONFLUENCE_BUSINESS.md
+docs/CONFLUENCE_TECHNICAL.md

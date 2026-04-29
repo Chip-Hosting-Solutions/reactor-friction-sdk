@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>JavaScript Error Event Configuration</title>
+  <style>
+    body { font-family: adobe-clean. Arial, sans-serif; margin: 20px; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input[type="text"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    input[type="checkbox"] { width: auto; }
+    .description { font-size: 12px; color: #666; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <h1>JavaScript Error Event Configuration</h1>
+  
+  <div class="field">
+    <label for="includePromiseRejections">
+      <input type="checkbox" id="includePromiseRejections" name="includePromiseRejections" checked>
+      Include Promise Rejections
+    </label>
+    <div class="description">Include unhandled promise rejections</div>
+  </div>
+
+  <div class="field">
+    <label for="ignorePatterns">Ignore Patterns</label>
+    <input type="text" id="ignorePatterns" name="ignorePatterns" value="ResizeObserver loop, Script error., Loading chunk">
+    <div class="description">Error message patterns to ignore (comma-separated)</div>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      window.extensionBridge.register({
+        init: function(info) {
+          if (info.settings) {
+            if (info.settings.includePromiseRejections !== undefined) {
+              document.getElementById('includePromiseRejections').checked = info.settings.includePromiseRejections;
+            }
+            if (info.settings.ignorePatterns !== undefined) {
+              document.getElementById('ignorePatterns').value = info.settings.ignorePatterns;
+            }
+          }
+        },
+        getSettings: function() {
+          return {
+            includePromiseRejections: document.getElementById('includePromiseRejections').checked,
+            ignorePatterns: document.getElementById('ignorePatterns').value || undefined
+          };
+        },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

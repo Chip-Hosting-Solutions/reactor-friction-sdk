@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Friction Event Number Data Element</title>
+  <style>
+    body { font-family: adobe-clean. Arial, sans-serif; margin: 20px; }
+    h1 { color: #333; }
+    p { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Friction Event Number Data Element</h1>
+  <p>Returns the configured Adobe Analytics event number for friction tracking.</p>
+  <p>This data element provides the event number (e.g., 1) that should be used when sending friction events to Adobe Analytics.</p>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      window.extensionBridge.register({
+        init: function(info) {},
+        getSettings: function() { return {}; },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

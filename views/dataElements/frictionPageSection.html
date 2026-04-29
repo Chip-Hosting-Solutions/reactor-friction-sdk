@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Friction Page Section Data Element</title>
+  <style>
+    body { font-family: adobe-clean. Arial, sans-serif; margin: 20px; }
+    h1 { color: #333; }
+    p { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Friction Page Section Data Element</h1>
+  <p>Returns the section of the page where the friction occurred.</p>
+  <p>This data element identifies the page section (header, main content, footer, sidebar, etc.) to help analyze friction patterns by page area.</p>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      window.extensionBridge.register({
+        init: function(info) {},
+        getSettings: function() { return {}; },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

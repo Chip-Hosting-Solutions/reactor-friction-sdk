@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Click Friction Event</title>
+  <style>
+    body { font-family: adobe-clean, Arial, sans-serif; margin: 20px; color: #4b4b4b; }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6e6e6e; font-size: 14px; margin-bottom: 24px; }
+    .field { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+    select, input { width: 100%; padding: 10px 12px; border: 1px solid #d1d1d1; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+    select:focus, input:focus { outline: none; border-color: #1473e6; box-shadow: 0 0 0 2px rgba(20, 115, 230, 0.2); }
+    .description { font-size: 12px; color: #6e6e6e; margin-top: 6px; line-height: 1.4; }
+    .info-box { background: #f5f5f5; border-radius: 4px; padding: 16px; margin-bottom: 24px; }
+    .info-box p { margin: 0; font-size: 13px; line-height: 1.5; }
+    .type-info { display: none; background: #e6f2ff; border-left: 3px solid #1473e6; padding: 12px 16px; margin-top: 16px; border-radius: 0 4px 4px 0; }
+    .type-info.visible { display: block; }
+    .type-info h4 { margin: 0 0 8px 0; font-size: 13px; font-weight: 600; }
+    .type-info p { margin: 0; font-size: 12px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <h1>Click Friction</h1>
+  <p class="subtitle">Detect frustrating click patterns that indicate user confusion or broken UI</p>
+
+  <div class="info-box">
+    <p>This event fires when users exhibit click-based frustration signals. Choose the specific type of click friction to detect, or use "Any Click Friction" to capture all types.</p>
+  </div>
+
+  <div class="field">
+    <label for="frictionType">Friction Type</label>
+    <select id="frictionType" name="frictionType">
+      <option value="any">Any Click Friction</option>
+      <option value="rage-click">Rage Click - Rapid repeated clicks on same element</option>
+      <option value="dead-click">Dead Click - Clicks on non-interactive elements</option>
+    </select>
+    <div class="description">Select which type of click friction to detect</div>
+  </div>
+
+  <div id="rageClickInfo" class="type-info">
+    <h4>Rage Click Detection</h4>
+    <p>Triggers when a user clicks the same element multiple times rapidly, indicating frustration with unresponsive UI. Thresholds are configured in the extension settings.</p>
+  </div>
+
+  <div id="deadClickInfo" class="type-info">
+    <h4>Dead Click Detection</h4>
+    <p>Triggers when a user clicks on elements that don't respond (no navigation, no state change). Common on broken buttons, disabled links, or misleading UI.</p>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      
+      var typeSelect = document.getElementById('frictionType');
+      var rageInfo = document.getElementById('rageClickInfo');
+      var deadInfo = document.getElementById('deadClickInfo');
+      
+      function updateTypeInfo() {
+        var val = typeSelect.value;
+        rageInfo.classList.toggle('visible', val === 'rage-click');
+        deadInfo.classList.toggle('visible', val === 'dead-click');
+      }
+      
+      typeSelect.addEventListener('change', updateTypeInfo);
+      
+      window.extensionBridge.register({
+        init: function(info) {
+          if (info.settings && info.settings.frictionType) {
+            typeSelect.value = info.settings.frictionType;
+          }
+          updateTypeInfo();
+        },
+        getSettings: function() {
+          return { frictionType: typeSelect.value };
+        },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+{
+  "displayName": "Friction Detection Suite (Web SDK)",
+  "name": "friction-detection-suite-websdk",
+  "version": "1.0.0",
+  "description": "Detects user experience friction signals (rage clicks, dead clicks, form abandonment, slow interactions, JavaScript errors, network errors, and more) and forwards them through the Adobe Experience Platform Web SDK (alloy). Use Adobe Analytics-via-XDM mapping for drop-in compatibility with existing report suites, or write to a custom XDM field group for native AEP usage. Includes built-in cardinality controls (selector and URL normalization, per-element session dedupe) to keep eVars out of the Low Traffic bucket.",
+  "author": {
+    "name": "Andrew Chepurny",
+    "email": "info@chip-hosting.com",
+    "url": "https://chip-hosting.com"
+  },
+  "iconPath": "resources/icons/friction-icon.svg",
+  "viewBasePath": "views/",
+  "platform": "web",
+  "configuration": {
+    "viewPath": "configuration.html",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "debug": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable debug logging to console"
+        },
+        "rageClickThreshold": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 2,
+          "maximum": 10,
+          "description": "Number of clicks to trigger rage click"
+        },
+        "rageClickWindow": {
+          "type": "integer",
+          "default": 2000,
+          "minimum": 500,
+          "maximum": 5000,
+          "description": "Time window (ms) for rage click detection"
+        },
+        "scrollDepthThreshold": {
+          "type": "integer",
+          "default": 75,
+          "minimum": 25,
+          "maximum": 100,
+          "description": "Scroll depth % to consider 'deep scroll'"
+        },
+        "backButtonWindow": {
+          "type": "integer",
+          "default": 10000,
+          "minimum": 3000,
+          "maximum": 30000,
+          "description": "Time (ms) for back button frustration detection"
+        },
+        "slowNetworkThreshold": {
+          "type": "integer",
+          "default": 5000,
+          "minimum": 1000,
+          "maximum": 30000,
+          "description": "Threshold (ms) for slow network detection"
+        },
+        "maxEventsPerMinute": {
+          "type": "integer",
+          "default": 30,
+          "minimum": 5,
+          "maximum": 100,
+          "description": "Rate limit for friction events per minute"
+        },
+        "sessionDedupeWindow": {
+          "type": "integer",
+          "default": 300000,
+          "minimum": 0,
+          "maximum": 3600000,
+          "description": "Per-(type, element) dedupe window (ms). Same friction type on same element will not refire within this window. Set to 0 to disable."
+        },
+        "longTaskThreshold": {
+          "type": "integer",
+          "default": 500,
+          "minimum": 100,
+          "maximum": 5000,
+          "description": "Minimum duration (ms) of a long task before it's treated as friction"
+        },
+        "inpThreshold": {
+          "type": "integer",
+          "default": 300,
+          "minimum": 100,
+          "maximum": 2000,
+          "description": "Minimum INP duration (ms) before it's treated as friction"
+        },
+        "errorUISelectors": {
+          "type": "string",
+          "default": ".error-message, .alert-danger, .alert-error, .toast-error, .form-error, .validation-error, .field-error, .input-error, .ion-invalid, ion-item.error, [role=alert]",
+          "description": "CSS selectors for visible error UI elements (comma-separated). Add app-specific error selectors as needed."
+        },
+        "criticalPagePatterns": {
+          "type": "string",
+          "default": "checkout, payment, cart, signup, signin, login, register, purchase, confirmation, account",
+          "description": "URL patterns for critical pages (comma-separated). Friction on these pages is treated with elevated severity."
+        },
+        "ctaSelectors": {
+          "type": "string",
+          "default": ".btn-primary, .btn-secondary, .btn__primary, .btn__secondary, button[type=submit], [data-cta], .cta, ion-button, ion-button[color=primary], ion-button[color=secondary], .action-sheet-button, .alert-button",
+          "description": "CSS selectors for CTA buttons to monitor for rage/dead clicks (comma-separated). Add app-specific button selectors as needed."
+        },
+        "analyticsEventNumber": {
+          "type": "string",
+          "default": "1",
+          "description": "Adobe Analytics event number for friction tracking"
+        },
+        "analyticsEvarStart": {
+          "type": "string",
+          "default": "1",
+          "description": "Starting eVar number (uses 5 consecutive eVars)"
+        },
+        "analyticsPropNumber": {
+          "type": "string",
+          "default": "1",
+          "description": "Prop number for friction pathing"
+        },
+        "alloyInstanceName": {
+          "type": "string",
+          "default": "alloy",
+          "description": "Global function name for the configured Adobe Experience Platform Web SDK instance"
+        },
+        "payloadMode": {
+          "type": "string",
+          "enum": ["analytics", "xdm"],
+          "default": "analytics",
+          "description": "Default payload shape: 'analytics' (maps to _experience.analytics.* for AA forwarding) or 'xdm' (custom field group at xdmPath)"
+        },
+        "xdmPath": {
+          "type": "string",
+          "default": "_friction",
+          "description": "Dot-delimited path under xdm for custom XDM mode (e.g. _yourtenant.friction)"
+        },
+        "deadClickIgnoreSelectors": {
+          "type": "string",
+          "default": "ion-input, ion-select, ion-textarea, ion-datetime, ion-searchbar, ion-item, ion-item ion-label, .native-input, .native-wrapper, .input-wrapper, .label-text, .label-text-wrapper",
+          "description": "CSS selectors to exclude from dead-click detection (comma-separated). Recommended for Ionic/Capacitor to avoid dead-clicks on form controls and their internal wrappers."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "events": [
+    {
+      "displayName": "Click Friction",
+      "name": "click-friction",
+      "categoryName": "Friction Detection",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "frictionType": { 
+            "type": "string", 
+            "enum": ["any", "rage-click", "dead-click"],
+            "default": "any",
+            "description": "Type of click friction to detect" 
+          }
+        }
+      },
+      "libPath": "src/lib/events/clickFriction.js",
+      "viewPath": "events/clickFriction.html"
+    },
+    {
+      "displayName": "Form Friction",
+      "name": "form-friction",
+      "categoryName": "Friction Detection",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "frictionType": { 
+            "type": "string", 
+            "enum": ["any", "form-abandonment", "input-retry", "validation-error"],
+            "default": "any",
+            "description": "Type of form friction to detect" 
+          }
+        }
+      },
+      "libPath": "src/lib/events/formFriction.js",
+      "viewPath": "events/formFriction.html"
+    },
+    {
+      "displayName": "Error Friction",
+      "name": "error-friction",
+      "categoryName": "Friction Detection",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "frictionType": { 
+            "type": "string", 
+            "enum": ["any", "js-error", "network-error", "error-displayed"],
+            "default": "any",
+            "description": "Type of error friction to detect" 
+          }
+        }
+      },
+      "libPath": "src/lib/events/errorFriction.js",
+      "viewPath": "events/errorFriction.html"
+    },
+    {
+      "displayName": "Navigation Friction",
+      "name": "navigation-friction",
+      "categoryName": "Friction Detection",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "frictionType": { 
+            "type": "string", 
+            "enum": ["any", "back-button-frustration", "scroll-without-action", "slow-interaction"],
+            "default": "any",
+            "description": "Type of navigation friction to detect" 
+          }
+        }
+      },
+      "libPath": "src/lib/events/navigationFriction.js",
+      "viewPath": "events/navigationFriction.html"
+    }
+  ],
+  "actions": [
+    {
+      "displayName": "Initialize Friction Tracking",
+      "name": "initialize",
+      "categoryName": "Friction Detection",
+      "schema": { "$schema": "http://json-schema.org/draft-07/schema#", "type": "object", "properties": {} },
+      "libPath": "src/lib/actions/initialize.js",
+      "viewPath": "actions/initialize.html"
+    },
+    {
+      "displayName": "Send to Adobe Web SDK",
+      "name": "send-to-web-sdk",
+      "categoryName": "Friction Detection",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "payloadMode": {
+            "type": "string",
+            "enum": ["analytics", "xdm"],
+            "default": "analytics",
+            "description": "How to shape the XDM payload sent to alloy"
+          },
+          "alloyInstanceName": {
+            "type": "string",
+            "default": "alloy",
+            "description": "Global function name for the configured alloy instance"
+          },
+          "eventNumber": { "type": "string", "default": "1", "description": "Maps to _experience.analytics.events.event{N}" },
+          "eVarNumber": { "type": "string", "default": "1", "description": "Primary eVar number; 5 consecutive eVars are populated" },
+          "propNumber": { "type": "string", "default": "1", "description": "Prop number; value format 'type|element' capped at 100 chars" },
+          "xdmPath": { "type": "string", "default": "_friction", "description": "Dot-delimited path under xdm for custom XDM mode" }
+        }
+      },
+      "libPath": "src/lib/actions/sendToWebSDK.js",
+      "viewPath": "actions/sendToWebSDK.html"
+    }
+  ],
+  "dataElements": [
+    { "displayName": "Friction Type", "name": "friction-type", "categoryName": "Friction Detection", "schema": { "$schema": "http://json-schema.org/draft-07/schema#", "type": "object", "properties": {} }, "libPath": "src/lib/dataElements/frictionType.js", "viewPath": "dataElements/frictionType.html" },
+    { "displayName": "Friction Element", "name": "friction-element", "categoryName": "Friction Detection", "schema": { "$schema": "http://json-schema.org/draft-07/schema#", "type": "object", "properties": {} }, "libPath": "src/lib/dataElements/frictionElement.js", "viewPath": "dataElements/frictionElement.html" },
+    { "displayName": "Friction Detail", "name": "friction-detail", "categoryName": "Friction Detection", "schema": { "$schema": "http://json-schema.org/draft-07/schema#", "type": "object", "properties": {} }, "libPath": "src/lib/dataElements/frictionDetail.js", "viewPath": "dataElements/frictionDetail.html" },
+    { "displayName": "Friction Severity", "name": "friction-severity", "categoryName": "Friction Detection", "schema": { "$schema": "http://json-schema.org/draft-07/schema#", "type": "object", "properties": {} }, "libPath": "src/lib/dataElements/frictionSeverity.js", "viewPath": "dataElements/frictionSeverity.html" },
+    { "displayName": "Friction Page Section", "name": "friction-page-section", "categoryName": "Friction Detection", "schema": { "$schema": "http://json-schema.org/draft-07/schema#", "type": "object", "properties": {} }, "libPath": "src/lib/dataElements/frictionPageSection.js", "viewPath": "dataElements/frictionPageSection.html" },
+    { "displayName": "Friction Event Number", "name": "friction-event-number", "categoryName": "Friction Detection", "schema": { "$schema": "http://json-schema.org/draft-07/schema#", "type": "object", "properties": {} }, "libPath": "src/lib/dataElements/frictionEventNumber.js", "viewPath": "dataElements/frictionEventNumber.html" }
+  ],
+  "sharedModules": [
+    { "name": "friction-core", "libPath": "src/lib/sharedModules/frictionCore.js" }
+  ]
+}

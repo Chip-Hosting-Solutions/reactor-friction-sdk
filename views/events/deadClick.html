@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Dead Click Event Configuration</title>
+  <style>
+    body { font-family: adobe-clean. Arial, sans-serif; margin: 20px; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input[type="checkbox"] { width: auto; }
+    .description { font-size: 12px; color: #666; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Dead Click Event Configuration</h1>
+  
+  <div class="field">
+    <label for="includeTouchEvents">
+      <input type="checkbox" id="includeTouchEvents" name="includeTouchEvents" checked>
+      Include Touch Events
+    </label>
+    <div class="description">Include touch events for mobile devices</div>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      window.extensionBridge.register({
+        init: function(info) {
+          if (info.settings && info.settings.includeTouchEvents !== undefined) {
+            document.getElementById('includeTouchEvents').checked = info.settings.includeTouchEvents;
+          }
+        },
+        getSettings: function() {
+          return { includeTouchEvents: document.getElementById('includeTouchEvents').checked };
+        },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

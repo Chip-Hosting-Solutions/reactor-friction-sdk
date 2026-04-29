@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Send to Adobe Web SDK</title>
+  <style>
+    body { font-family: adobe-clean, Arial, sans-serif; margin: 20px; color: #4b4b4b; }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6e6e6e; font-size: 14px; margin-bottom: 24px; }
+    .field { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+    select, input { width: 100%; padding: 10px 12px; border: 1px solid #d1d1d1; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+    select:focus, input:focus { outline: none; border-color: #1473e6; box-shadow: 0 0 0 2px rgba(20, 115, 230, 0.2); }
+    .description { font-size: 12px; color: #6e6e6e; margin-top: 6px; line-height: 1.4; }
+    .info-box { background: #f5f5f5; border-radius: 4px; padding: 16px; margin-bottom: 24px; }
+    .info-box p { margin: 0; font-size: 13px; line-height: 1.5; }
+    .mode-info { display: none; background: #e6f2ff; border-left: 3px solid #1473e6; padding: 12px 16px; margin-top: 16px; border-radius: 0 4px 4px 0; }
+    .mode-info.visible { display: block; }
+    .mode-info h4 { margin: 0 0 8px 0; font-size: 13px; font-weight: 600; }
+    .mode-info p { margin: 0 0 8px 0; font-size: 12px; line-height: 1.4; }
+    .mode-info code { background: #fff; padding: 2px 6px; border-radius: 3px; font-family: monospace; font-size: 11px; }
+    .group { margin-top: 20px; padding-top: 20px; border-top: 1px solid #e1e1e1; }
+    .group h3 { font-size: 14px; font-weight: 600; margin: 0 0 16px 0; }
+    .group.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Send to Adobe Web SDK</h1>
+  <p class="subtitle">Forward friction events through the Adobe Experience Platform Web SDK (alloy).</p>
+
+  <div class="info-box">
+    <p>This action sends the current friction event to alloy via <code>sendEvent</code>. Choose how the data is shaped on the XDM payload.</p>
+  </div>
+
+  <div class="field">
+    <label for="payloadMode">Payload Mode</label>
+    <select id="payloadMode" name="payloadMode">
+      <option value="analytics">Adobe Analytics via XDM (recommended)</option>
+      <option value="xdm">Custom XDM Field Group</option>
+    </select>
+    <div class="description">How to structure the XDM payload alloy sends to Edge.</div>
+  </div>
+
+  <div id="analyticsInfo" class="mode-info visible">
+    <h4>Adobe Analytics via XDM</h4>
+    <p>Maps friction data into <code>_experience.analytics.events</code>, <code>_experience.analytics.customDimensions.eVars</code>, and <code>_experience.analytics.customDimensions.props</code>. Edge Network forwards to the Adobe Analytics report suites configured in your Web SDK datastream — your existing event/eVar/prop reports keep working.</p>
+  </div>
+
+  <div id="xdmInfo" class="mode-info">
+    <h4>Custom XDM Field Group</h4>
+    <p>Writes friction fields (type, element, detail, severity, section, platform, timestamp) at the configured XDM path. Use this if you have a custom schema with a friction field group.</p>
+  </div>
+
+  <div id="analyticsFields" class="group">
+    <h3>Analytics Variable Mapping</h3>
+
+    <div class="field">
+      <label for="eventNumber">Event Number</label>
+      <input type="text" id="eventNumber" name="eventNumber" value="1" placeholder="e.g., 1">
+      <div class="description">Maps to <code>_experience.analytics.events.event{N}.value = 1</code></div>
+    </div>
+
+    <div class="field">
+      <label for="eVarNumber">Primary eVar Number</label>
+      <input type="text" id="eVarNumber" name="eVarNumber" value="1" placeholder="e.g., 1">
+      <div class="description">5 consecutive eVars are populated: type, element, detail, section, severity.</div>
+    </div>
+
+    <div class="field">
+      <label for="propNumber">Prop Number</label>
+      <input type="text" id="propNumber" name="propNumber" value="1" placeholder="e.g., 1">
+      <div class="description">Format: <code>type|element</code>, capped at 100 chars.</div>
+    </div>
+  </div>
+
+  <div id="xdmFields" class="group hidden">
+    <h3>Custom XDM Path</h3>
+
+    <div class="field">
+      <label for="xdmPath">XDM Path</label>
+      <input type="text" id="xdmPath" name="xdmPath" value="_friction" placeholder="e.g., _yourtenant.friction">
+      <div class="description">Dot-delimited path under <code>xdm</code>. Friction fields are written here as a sub-object.</div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>Web SDK Instance</h3>
+    <div class="field">
+      <label for="alloyInstanceName">Alloy Instance Name</label>
+      <input type="text" id="alloyInstanceName" name="alloyInstanceName" value="alloy" placeholder="alloy">
+      <div class="description">Global function name configured in the Adobe Experience Platform Web SDK extension. Default is <code>alloy</code>.</div>
+    </div>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var modeSelect = document.getElementById('payloadMode');
+      var analyticsInfo = document.getElementById('analyticsInfo');
+      var xdmInfo = document.getElementById('xdmInfo');
+      var analyticsFields = document.getElementById('analyticsFields');
+      var xdmFields = document.getElementById('xdmFields');
+
+      function update() {
+        var mode = modeSelect.value;
+        analyticsInfo.classList.toggle('visible', mode === 'analytics');
+        xdmInfo.classList.toggle('visible', mode === 'xdm');
+        analyticsFields.classList.toggle('hidden', mode !== 'analytics');
+        xdmFields.classList.toggle('hidden', mode !== 'xdm');
+      }
+      modeSelect.addEventListener('change', update);
+
+      window.extensionBridge.register({
+        init: function (info) {
+          var s = (info && info.settings) || {};
+          if (s.payloadMode) modeSelect.value = s.payloadMode;
+          if (s.eventNumber) document.getElementById('eventNumber').value = s.eventNumber;
+          if (s.eVarNumber) document.getElementById('eVarNumber').value = s.eVarNumber;
+          if (s.propNumber) document.getElementById('propNumber').value = s.propNumber;
+          if (s.xdmPath) document.getElementById('xdmPath').value = s.xdmPath;
+          if (s.alloyInstanceName) document.getElementById('alloyInstanceName').value = s.alloyInstanceName;
+          update();
+        },
+        getSettings: function () {
+          var settings = {
+            payloadMode: modeSelect.value,
+            alloyInstanceName: document.getElementById('alloyInstanceName').value || 'alloy'
+          };
+          if (modeSelect.value === 'analytics') {
+            settings.eventNumber = document.getElementById('eventNumber').value || '1';
+            settings.eVarNumber = document.getElementById('eVarNumber').value || '1';
+            settings.propNumber = document.getElementById('propNumber').value || '1';
+          } else {
+            settings.xdmPath = document.getElementById('xdmPath').value || '_friction';
+          }
+          return settings;
+        },
+        validate: function () { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

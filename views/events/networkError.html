@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Network Error Event Configuration</title>
+  <style>
+    body { font-family: adobe-clean. Arial, sans-serif; margin: 20px; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input[type="number"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    input[type="checkbox"] { width: auto; }
+    .description { font-size: 12px; color: #666; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Network Error Event Configuration</h1>
+  
+  <div class="field">
+    <label for="includeSlowRequests">
+      <input type="checkbox" id="includeSlowRequests" name="includeSlowRequests" checked>
+      Include Slow Requests
+    </label>
+    <div class="description">Include slow network requests</div>
+  </div>
+
+  <div class="field">
+    <label for="slowThreshold">Slow Threshold Override (ms)</label>
+    <input type="number" id="slowThreshold" name="slowThreshold" min="1000" max="30000">
+    <div class="description">Override: slow request threshold in milliseconds (leave empty to use default)</div>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      window.extensionBridge.register({
+        init: function(info) {
+          if (info.settings) {
+            if (info.settings.includeSlowRequests !== undefined) {
+              document.getElementById('includeSlowRequests').checked = info.settings.includeSlowRequests;
+            }
+            if (info.settings.slowThreshold !== undefined) {
+              document.getElementById('slowThreshold').value = info.settings.slowThreshold;
+            }
+          }
+        },
+        getSettings: function() {
+          var s = { includeSlowRequests: document.getElementById('includeSlowRequests').checked };
+          var v = document.getElementById('slowThreshold').value;
+          if (v) s.slowThreshold = parseInt(v, 10);
+          return s;
+        },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

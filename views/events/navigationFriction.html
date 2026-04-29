@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Navigation Friction Event</title>
+  <style>
+    body { font-family: adobe-clean, Arial, sans-serif; margin: 20px; color: #4b4b4b; }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6e6e6e; font-size: 14px; margin-bottom: 24px; }
+    .field { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+    select, input { width: 100%; padding: 10px 12px; border: 1px solid #d1d1d1; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+    select:focus, input:focus { outline: none; border-color: #1473e6; box-shadow: 0 0 0 2px rgba(20, 115, 230, 0.2); }
+    .description { font-size: 12px; color: #6e6e6e; margin-top: 6px; line-height: 1.4; }
+    .info-box { background: #f5f5f5; border-radius: 4px; padding: 16px; margin-bottom: 24px; }
+    .info-box p { margin: 0; font-size: 13px; line-height: 1.5; }
+    .type-info { display: none; background: #e6f2ff; border-left: 3px solid #1473e6; padding: 12px 16px; margin-top: 16px; border-radius: 0 4px 4px 0; }
+    .type-info.visible { display: block; }
+    .type-info h4 { margin: 0 0 8px 0; font-size: 13px; font-weight: 600; }
+    .type-info p { margin: 0; font-size: 12px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <h1>Navigation Friction</h1>
+  <p class="subtitle">Detect navigation and performance issues that frustrate users</p>
+
+  <div class="info-box">
+    <p>This event fires when users experience navigation or performance friction. Choose the specific type to detect, or use "Any Navigation Friction" to capture all types.</p>
+  </div>
+
+  <div class="field">
+    <label for="frictionType">Friction Type</label>
+    <select id="frictionType" name="frictionType">
+      <option value="any">Any Navigation Friction</option>
+      <option value="back-button-frustration">Back Button Frustration - Rapid back button usage</option>
+      <option value="scroll-without-action">Scroll Without Action - Deep scroll with no engagement</option>
+      <option value="slow-interaction">Slow Interaction - Poor INP and long tasks</option>
+    </select>
+    <div class="description">Select which type of navigation friction to detect</div>
+  </div>
+
+  <div id="backButtonInfo" class="type-info">
+    <h4>Back Button Frustration Detection</h4>
+    <p>Triggers when a user rapidly uses the back button, indicating they landed on the wrong page or couldn't find what they were looking for.</p>
+  </div>
+
+  <div id="scrollInfo" class="type-info">
+    <h4>Scroll Without Action Detection</h4>
+    <p>Triggers when a user scrolls deeply through content but doesn't interact with any CTAs, suggesting content doesn't match expectations or CTAs are unclear.</p>
+  </div>
+
+  <div id="slowInfo" class="type-info">
+    <h4>Slow Interaction Detection</h4>
+    <p>Triggers on poor Interaction to Next Paint (INP) scores and long tasks that make the page feel unresponsive. Based on Core Web Vitals thresholds.</p>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      
+      var typeSelect = document.getElementById('frictionType');
+      var backButtonInfo = document.getElementById('backButtonInfo');
+      var scrollInfo = document.getElementById('scrollInfo');
+      var slowInfo = document.getElementById('slowInfo');
+      
+      function updateTypeInfo() {
+        var val = typeSelect.value;
+        backButtonInfo.classList.toggle('visible', val === 'back-button-frustration');
+        scrollInfo.classList.toggle('visible', val === 'scroll-without-action');
+        slowInfo.classList.toggle('visible', val === 'slow-interaction');
+      }
+      
+      typeSelect.addEventListener('change', updateTypeInfo);
+      
+      window.extensionBridge.register({
+        init: function(info) {
+          if (info.settings && info.settings.frictionType) {
+            typeSelect.value = info.settings.frictionType;
+          }
+          updateTypeInfo();
+        },
+        getSettings: function() {
+          return { frictionType: typeSelect.value };
+        },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

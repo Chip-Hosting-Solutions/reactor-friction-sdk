@@ -1,0 +1,64 @@
+{
+  "name": "@chip-hosting/reactor-friction-websdk",
+  "version": "1.0.0",
+  "description": "Adobe Tags (Launch) extension by Chip Hosting Solutions. Detects user-experience friction signals (rage clicks, dead clicks, form abandonment, slow interactions, JavaScript errors, network errors, and more) and forwards them through the Adobe Experience Platform Web SDK (alloy). Supports both Adobe Analytics-via-XDM mapping and custom XDM field groups.",
+  "main": "src/lib/sharedModules/frictionCore.js",
+  "scripts": {
+    "build": "npx @adobe/reactor-sandbox@latest build",
+    "sandbox": "npx @adobe/reactor-sandbox@latest",
+    "package": "npx @adobe/reactor-packager@latest",
+    "upload": "npx @adobe/reactor-uploader@latest",
+    "release": "npx @adobe/reactor-releaser@latest",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/",
+    "validate": "npx @adobe/reactor-validator@latest",
+    "clean": "rm -f package-friction-detection-suite-websdk-*.zip",
+    "release-patch": "npm version patch && npm run clean && npm run package && npm run upload && npm run release"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chip-hosting-solutions/reactor-friction-websdk.git"
+  },
+  "homepage": "https://chip-hosting.com",
+  "bugs": {
+    "url": "https://github.com/chip-hosting-solutions/reactor-friction-websdk/issues"
+  },
+  "keywords": [
+    "adobe",
+    "launch",
+    "tags",
+    "reactor",
+    "extension",
+    "friction",
+    "ux",
+    "user-experience",
+    "rage-click",
+    "dead-click",
+    "form-abandonment",
+    "web-sdk",
+    "alloy",
+    "aep",
+    "experience-platform",
+    "analytics",
+    "chip-hosting"
+  ],
+  "author": {
+    "name": "Andrew Chepurny",
+    "email": "info@chip-hosting.com",
+    "url": "https://chip-hosting.com"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@adobe/reactor-packager": "^4.4.0",
+    "@adobe/reactor-sandbox": "^13.4.0",
+    "@adobe/reactor-uploader": "^5.0.0",
+    "@adobe/reactor-releaser": "^4.0.0",
+    "@adobe/reactor-validator": "^2.5.0",
+    "eslint": "^8.0.0",
+    "jest": "^29.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

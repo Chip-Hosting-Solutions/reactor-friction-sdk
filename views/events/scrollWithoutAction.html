@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Scroll Without Action Event Configuration</title>
+  <style>
+    body { font-family: adobe-clean. Arial, sans-serif; margin: 20px; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    .description { font-size: 12px; color: #666; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Scroll Without Action Event Configuration</h1>
+  
+  <div class="field">
+    <label for="scrollDepth">Scroll Depth Override (%)</label>
+    <input type="number" id="scrollDepth" name="scrollDepth" min="25" max="100">
+    <div class="description">Override: scroll depth percentage threshold (leave empty to use default)</div>
+  </div>
+
+  <div class="field">
+    <label for="ctaSelectors">CTA Selectors</label>
+    <input type="text" id="ctaSelectors" name="ctaSelectors" value="a[href]:not([href^=&quot;#&quot;]), button[type=&quot;submit&quot;], .cta, .btn-primary">
+    <div class="description">CSS selectors for CTA elements (comma-separated)</div>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      window.extensionBridge.register({
+        init: function(info) {
+          if (info.settings) {
+            if (info.settings.scrollDepth !== undefined) document.getElementById('scrollDepth').value = info.settings.scrollDepth;
+            if (info.settings.ctaSelectors !== undefined) document.getElementById('ctaSelectors').value = info.settings.ctaSelectors;
+          }
+        },
+        getSettings: function() {
+          var s = {};
+          var sd = document.getElementById('scrollDepth').value;
+          var cta = document.getElementById('ctaSelectors').value;
+          if (sd) s.scrollDepth = parseInt(sd, 10);
+          if (cta) s.ctaSelectors = cta;
+          return s;
+        },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Friction Type Data Element</title>
+  <style>
+    body { font-family: adobe-clean. Arial, sans-serif; margin: 20px; }
+    h1 { color: #333; }
+    p { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Friction Type Data Element</h1>
+  <p>Returns the type of friction that was detected (e.g., "rage-click", "dead-click", "js-error", etc.).</p>
+  <p>This data element automatically captures the friction type from the most recent friction event.</p>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      window.extensionBridge.register({
+        init: function(info) {},
+        getSettings: function() { return {}; },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

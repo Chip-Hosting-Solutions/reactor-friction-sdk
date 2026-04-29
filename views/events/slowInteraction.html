@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Slow Interaction Event Configuration</title>
+  <style>
+    body { font-family: adobe-clean. Arial, sans-serif; margin: 20px; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    .description { font-size: 12px; color: #666; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Slow Interaction Event Configuration</h1>
+  
+  <div class="field">
+    <label for="longTaskThreshold">Long Task Threshold (ms)</label>
+    <input type="number" id="longTaskThreshold" name="longTaskThreshold" min="50" max="1000" value="200">
+    <div class="description">Long task threshold in milliseconds</div>
+  </div>
+
+  <div class="field">
+    <label for="inpThreshold">INP Threshold (ms)</label>
+    <input type="number" id="inpThreshold" name="inpThreshold" min="50" max="1000" value="200">
+    <div class="description">Interaction to Next Paint threshold in milliseconds</div>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      var fields = ['longTaskThreshold', 'inpThreshold'];
+      window.extensionBridge.register({
+        init: function(info) {
+          if (info.settings) {
+            fields.forEach(function(f) {
+              if (info.settings[f] !== undefined) document.getElementById(f).value = info.settings[f];
+            });
+          }
+        },
+        getSettings: function() {
+          var s = {};
+          fields.forEach(function(f) {
+            var v = document.getElementById(f).value;
+            if (v) s[f] = parseInt(v, 10);
+          });
+          return s;
+        },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>

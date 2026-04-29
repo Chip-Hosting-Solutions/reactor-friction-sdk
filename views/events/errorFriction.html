@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Error Friction Event</title>
+  <style>
+    body { font-family: adobe-clean, Arial, sans-serif; margin: 20px; color: #4b4b4b; }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: #6e6e6e; font-size: 14px; margin-bottom: 24px; }
+    .field { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+    select, input { width: 100%; padding: 10px 12px; border: 1px solid #d1d1d1; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+    select:focus, input:focus { outline: none; border-color: #1473e6; box-shadow: 0 0 0 2px rgba(20, 115, 230, 0.2); }
+    .description { font-size: 12px; color: #6e6e6e; margin-top: 6px; line-height: 1.4; }
+    .info-box { background: #f5f5f5; border-radius: 4px; padding: 16px; margin-bottom: 24px; }
+    .info-box p { margin: 0; font-size: 13px; line-height: 1.5; }
+    .type-info { display: none; background: #e6f2ff; border-left: 3px solid #1473e6; padding: 12px 16px; margin-top: 16px; border-radius: 0 4px 4px 0; }
+    .type-info.visible { display: block; }
+    .type-info h4 { margin: 0 0 8px 0; font-size: 13px; font-weight: 600; }
+    .type-info p { margin: 0; font-size: 12px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <h1>Error Friction</h1>
+  <p class="subtitle">Detect errors that impact user experience and indicate technical issues</p>
+
+  <div class="info-box">
+    <p>This event fires when users encounter errors. Choose the specific type of error to detect, or use "Any Error Friction" to capture all types.</p>
+  </div>
+
+  <div class="field">
+    <label for="frictionType">Friction Type</label>
+    <select id="frictionType" name="frictionType">
+      <option value="any">Any Error Friction</option>
+      <option value="js-error">JavaScript Error - Uncaught exceptions and promise rejections</option>
+      <option value="network-error">Network Error - Failed or slow API/resource requests</option>
+      <option value="error-displayed">Error Displayed - Visible error messages in UI</option>
+    </select>
+    <div class="description">Select which type of error friction to detect</div>
+  </div>
+
+  <div id="jsErrorInfo" class="type-info">
+    <h4>JavaScript Error Detection</h4>
+    <p>Triggers on uncaught JavaScript exceptions and unhandled promise rejections. Common patterns like ResizeObserver errors are automatically filtered.</p>
+  </div>
+
+  <div id="networkInfo" class="type-info">
+    <h4>Network Error Detection</h4>
+    <p>Triggers on failed network requests (4xx/5xx errors) and optionally slow requests. Helps identify API issues and connectivity problems.</p>
+  </div>
+
+  <div id="displayedInfo" class="type-info">
+    <h4>Error Displayed Detection</h4>
+    <p>Triggers when error messages become visible in the UI (toast notifications, inline errors, alert banners). Uses configurable CSS selectors.</p>
+  </div>
+
+  <script src="https://assets.adobedtm.com/activation/reactor/extensionbridge/extensionbridge.min.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      
+      var typeSelect = document.getElementById('frictionType');
+      var jsErrorInfo = document.getElementById('jsErrorInfo');
+      var networkInfo = document.getElementById('networkInfo');
+      var displayedInfo = document.getElementById('displayedInfo');
+      
+      function updateTypeInfo() {
+        var val = typeSelect.value;
+        jsErrorInfo.classList.toggle('visible', val === 'js-error');
+        networkInfo.classList.toggle('visible', val === 'network-error');
+        displayedInfo.classList.toggle('visible', val === 'error-displayed');
+      }
+      
+      typeSelect.addEventListener('change', updateTypeInfo);
+      
+      window.extensionBridge.register({
+        init: function(info) {
+          if (info.settings && info.settings.frictionType) {
+            typeSelect.value = info.settings.frictionType;
+          }
+          updateTypeInfo();
+        },
+        getSettings: function() {
+          return { frictionType: typeSelect.value };
+        },
+        validate: function() { return true; }
+      });
+    })();
+  </script>
+</body>
+</html>
