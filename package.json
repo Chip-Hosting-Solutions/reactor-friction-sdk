@@ -48,7 +48,7 @@
     "email": "info@chip-hosting.com",
     "url": "https://chip-hosting.com"
   },
-  "license": "Apache-2.0",
+  "license": "MIT",
   "devDependencies": {
     "@adobe/reactor-packager": "^4.4.0",
     "@adobe/reactor-sandbox": "^13.4.0",

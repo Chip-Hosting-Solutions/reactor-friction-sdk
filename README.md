@@ -151,7 +151,7 @@ This captures all click-based friction (rage clicks + dead clicks) and forwards 
 
 ## License
 
-[Apache-2.0](LICENSE) © Chip Hosting Solutions
+[MIT](LICENSE) © Chip Hosting Solutions
 
 ## Support
 
