@@ -1,5 +1,5 @@
 {
-  "name": "@chip-hosting/reactor-friction-websdk",
+  "name": "@chip-hosting/reactor-friction-sdk",
   "version": "1.0.0",
   "description": "Adobe Tags (Launch) extension by Chip Hosting Solutions. Detects user-experience friction signals (rage clicks, dead clicks, form abandonment, slow interactions, JavaScript errors, network errors, and more) and forwards them through the Adobe Experience Platform Web SDK (alloy). Supports both Adobe Analytics-via-XDM mapping and custom XDM field groups.",
   "main": "src/lib/sharedModules/frictionCore.js",
@@ -18,11 +18,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/chip-hosting-solutions/reactor-friction-websdk.git"
+    "url": "https://github.com/Chip-Hosting-Solutions/reactor-friction-sdk.git"
   },
   "homepage": "https://chip-hosting.com",
   "bugs": {
-    "url": "https://github.com/chip-hosting-solutions/reactor-friction-websdk/issues"
+    "url": "https://github.com/Chip-Hosting-Solutions/reactor-friction-sdk/issues"
   },
   "keywords": [
     "adobe",

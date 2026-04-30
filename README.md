@@ -155,6 +155,6 @@ This captures all click-based friction (rage clicks + dead clicks) and forwards 
 
 ## Support
 
-Issues and feature requests: [GitHub Issues](https://github.com/chip-hosting-solutions/reactor-friction-websdk/issues)
+Issues and feature requests: [GitHub Issues](https://github.com/Chip-Hosting-Solutions/reactor-friction-sdk/issues)
 
 For commercial support, training, or custom Adobe Tags work, visit [chip-hosting.com](https://chip-hosting.com).
