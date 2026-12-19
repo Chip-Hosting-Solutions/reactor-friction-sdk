@@ -62,6 +62,8 @@ Each event can detect a specific sub-type or "Any" to capture all friction signa
 **Adobe Analytics via XDM (default)** — maps the friction event into the standard XDM analytics field paths so the Edge Network forwards it to whatever Adobe Analytics report suites are configured on your datastream:
 
 ```js
+// Slot numbers come from the extension configuration.
+// event1, eVar1 to eVar5 and prop1 below are examples only.
 xdm._experience.analytics.events.event1.value = 1;
 xdm._experience.analytics.customDimensions.eVars = {
   eVar1: <type>, eVar2: <element>, eVar3: <detail>,
